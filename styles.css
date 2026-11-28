@@ -34,12 +34,11 @@
        --dur-fast      200ms  hovers, text clearing away
        --dur-base      400ms  colour changes, small elements
        --dur-medium    600ms  closing, crossfades
-       --dur-slow      900ms  opening, modules revealing
-       --dur-text      800ms  text fading in (bio copy, open card text)
-       --dur-intro    1600ms  the page's opening animation
+       --dur-slow      900ms  the bio card opening, image zooms
+       --dur-reveal    800ms  anything appearing: modules on load and on scroll, text fading in
      Rhythm
-       --stagger       150ms  gap between items that appear one after another
-       --intro-pause   300ms  blank page before the opening animation starts */
+       --stagger       100ms  gap between items that appear one after another
+       --intro-pause   200ms  blank page before the opening animation starts */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --ease-fade: cubic-bezier(.4, 0, .2, 1);
@@ -48,10 +47,9 @@
   --dur-base: 400ms;
   --dur-medium: 600ms;
   --dur-slow: 900ms;
-  --dur-text: 800ms;
-  --dur-intro: 1600ms;
-  --stagger: 150ms;
-  --intro-pause: 300ms;
+  --dur-reveal: 800ms;
+  --stagger: 100ms;
+  --intro-pause: 200ms;
 
   color-scheme: light;
 }
@@ -504,11 +502,11 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 }
 .bio-panel__content { display: flex; flex-direction: column; gap: 40px; width: 100%; }
 /* ---------- Text fade (one rule for the bio copy and the full description) ----------
-   Appearing: a plain fade in place over --dur-text, as a single block.
+   Appearing: a plain fade in place over --dur-reveal, as a single block.
    Disappearing: a quick fade over --dur-fast.
    Only the start differs: each text waits for its own card to be in place (--text-delay). */
 :is(.bio-panel__close, .bio-panel__content, .bio__inner) {
-  transition: opacity var(--dur-text) var(--ease-fade) var(--text-delay);
+  transition: opacity var(--dur-reveal) var(--ease-fade) var(--text-delay);
 }
 /* the description waits for the card to be mostly open */
 :is(.bio-panel__close, .bio-panel__content) { --text-delay: var(--dur-base); opacity: 0; }
@@ -618,14 +616,14 @@ html.bio-open { overflow: hidden; }
 /* ---------- Opening animation (intro.js sets a random delay and scale per box) ---------- */
 .is-intro :is(.pill, .theme-toggle, .bio, .contact, .showreel, .projects, .viewer) {
   animation:
-    intro-fade var(--dur-intro) var(--ease-fade) var(--intro-delay, 0ms) backwards,
-    intro-scale var(--dur-intro) var(--ease-out) var(--intro-delay, 0ms) backwards;
+    intro-fade var(--dur-reveal) var(--ease-fade) var(--intro-delay, 0ms) backwards,
+    intro-scale var(--dur-reveal) var(--ease-out) var(--intro-delay, 0ms) backwards;
 }
 @keyframes intro-fade { from { opacity: 0; } }
 @keyframes intro-scale { from { transform: scale(var(--intro-scale, .975)); } }
 /* Mobile: modules below the fold wait hidden, then fade in as they're scrolled into view */
 .page .reveal-wait { opacity: 0; animation: none; transition: none; }
-.page .is-revealing { animation: intro-fade var(--dur-slow) var(--ease-fade) both; }
+.page .is-revealing { animation: intro-fade var(--dur-reveal) var(--ease-fade) both; }
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {

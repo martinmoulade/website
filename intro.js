@@ -11,7 +11,7 @@
   // Timing comes from the motion tokens in styles.css
   const token = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
   const START = token('--intro-pause');  // short pause on the blank page before the first module
-  const DURATION = token('--dur-intro'); // how long one module takes to fade in
+  const DURATION = token('--dur-reveal'); // how long one module takes to fade in
   const STEP = token('--stagger');       // next module starts this long after the previous one
 
   const page = document.querySelector('.page');
