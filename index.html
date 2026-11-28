@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Martin Legrand — Digital design</title>
+  <meta name="description" content="New York–based multidisciplinary designer specializing in design systems and digital experiences.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <div class="pill pill--name">
+      <span>Martin Legrand</span>
+      <span class="only-mobile">Digital design</span>
+    </div>
+
+    <a class="pill pill--index" href="#projects">
+      <span aria-hidden="true">→</span>
+      <span>Index</span>
+    </a>
+
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg width="3" height="3" viewBox="0 0 3 3" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.5" fill="currentColor"/></svg>
+    </button>
+
+    <!-- Bio -->
+    <section class="card bio" aria-label="About">
+      <div class="bio__inner">
+        <p>New York–based multidisciplinary designer specializing in design systems and digital experiences. A practice spanning interactive design, UI &amp; UX, motion and prototyping, bridging brand and product to build work that is both functional and visually distinctive.</p>
+        <button class="more-btn" type="button" data-open-about aria-label="More about Martin">
+          <svg width="42" height="25" viewBox="0 0 42 25" aria-hidden="true">
+            <rect width="42" height="25" rx="12.5" fill="currentColor" fill-opacity="0.1"/>
+            <circle cx="17" cy="12.5" r="1" fill="currentColor"/>
+            <circle cx="21" cy="12.5" r="1" fill="currentColor"/>
+            <circle cx="25" cy="12.5" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Contact + showreel -->
+    <div class="media-col">
+      <a class="contact" href="mailto:hello@example.com" aria-label="Email Martin">
+        <span class="contact__icon"><img src="assets/icons/at.svg" width="11.16" height="11.3856" alt=""></span>
+      </a>
+
+      <section class="showreel" aria-label="Showreel">
+        <img class="showreel__img" src="assets/img/showreel-gradient.png" alt="">
+        <button class="chip showreel__play" type="button" aria-pressed="false">
+          <span class="showreel__label">Play</span>
+          <img class="showreel__tri" src="assets/icons/play.svg" width="6.40845" height="5.54988" alt="">
+          <svg class="showreel__pause" width="6" height="7" viewBox="0 0 6 7" aria-hidden="true"><rect width="2" height="7" fill="black"/><rect x="4" width="2" height="7" fill="black"/></svg>
+        </button>
+      </section>
+    </div>
+
+    <!-- Selected projects -->
+    <section class="card projects" id="projects" aria-labelledby="projects-title">
+      <div class="projects__head">
+        <span class="projects__arrow" aria-hidden="true">→</span>
+        <div class="projects__title">
+          <h2 id="projects-title">Selected projects</h2>
+          <span class="chip projects__current" aria-live="polite">Eji.com</span>
+        </div>
+      </div>
+      <ul class="projects__list">
+        <li class="project">
+          <span class="chip project__tag">Eji.com</span>
+          <span class="project__thumb"><img src="assets/img/project-mit.png" alt="Eji.com shown on a tablet" loading="lazy"></span>
+        </li>
+        <li class="project">
+          <span class="chip project__tag">EJI Calendar</span>
+          <span class="project__thumb"><img src="assets/img/project-eji-segregation.png" alt="EJI Calendar shown on two phones" loading="lazy"></span>
+        </li>
+        <li class="project">
+          <span class="chip project__tag">The legacy site</span>
+          <span class="project__thumb"><img src="assets/img/project-eji-legacy.png" alt="The legacy site shown on a phone" loading="lazy"></span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Project viewer -->
+    <section class="viewer" aria-roledescription="carousel" aria-label="Creative Capital">
+      <div class="viewer__progress" aria-hidden="true"></div>
+
+      <div class="viewer__nav">
+        <button class="chip chip--icon" type="button" data-prev aria-label="Previous slide">←</button>
+        <span class="chip viewer__title">Creative Capital</span>
+        <button class="chip chip--icon" type="button" data-next aria-label="Next slide">→</button>
+      </div>
+
+      <div class="viewer__media">
+        <div class="viewer__bgs" aria-hidden="true"></div>
+        <div class="viewer__stories"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- About popup -->
+  <dialog class="about" aria-labelledby="about-info">
+    <form method="dialog"><button class="chip about__close">Close</button></form>
+    <div class="about__row">
+      <h2 id="about-info">Information</h2>
+      <div class="about__body">
+        <p>Earlier in my career, I co-founded La Moulade, an award-winning creative studio in London, where I designed immersive experiences for clients such as Christian Louboutin and filmmaker Luc Besson. This foundation sharpened my ability to define and express brand voice, while developing versatile design approaches tailored to diverse audiences worldwide.</p>
+        <p>New York-based designer and art director with a focus on interactive design, branding and art direction. With over 13 years of experience, I have collaborated with prestigious clients including Melinda Gates Ventures, Equal Justice Initiative, Innocence Project, Christian Louboutin, and MIT. I’m currently working as a lead designer at <a href="#" data-todo="Madeo Studio URL">Madeo Studio</a>.</p>
+      </div>
+    </div>
+    <div class="about__row">
+      <h2>Services</h2>
+      <div class="about__services">
+        <ul><li>Design Direction</li><li>Art Direction</li><li>Branding</li><li>Visual Design</li><li>Wireframing</li></ul>
+        <ul><li>Product UX/UI</li><li>Design Systems</li><li>Editorial Design</li><li>Interaction Design</li><li>Interface Motion</li></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="story-tpl">
+    <article class="story">
+      <div class="story__photo"><img alt=""></div>
+      <div class="story__grad"></div>
+      <div class="story__bar"><i class="is-on"></i><i></i><i></i></div>
+      <div class="story__account">
+        <img src="assets/icons/avatar.svg" alt="">
+        <span>creative_capital</span>
+      </div>
+      <div class="story__logo" aria-hidden="true">
+        <span>CREATIVE</span><span>CAPITAL</span><span>FOR ARTISTS</span>
+      </div>
+      <p class="story__kicker">2025 Awardee</p>
+      <h3 class="story__name"></h3>
+    </article>
+  </template>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
