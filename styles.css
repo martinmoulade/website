@@ -19,9 +19,8 @@
   --gap: 10px;
   --pill-h: 25px;
 
+  /* The only typeface on the site: Plain Regular, served from assets/fonts */
   --font: "Plain", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: "PP Mori", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-logo: "PP Fragment Sans", "PP Fragment", "Helvetica Neue", Arial, sans-serif;
 
   /* ---------- Motion system ----------
      Every transition and animation on the site uses these tokens; no one-off curves or timings.
@@ -81,6 +80,14 @@
   color-scheme: dark;
 }
 
+@font-face {
+  font-family: "Plain";
+  src: url("assets/fonts/plain-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap; /* show the fallback straight away, swap in Plain once it has loaded */
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
@@ -133,7 +140,6 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 
 .card { background: var(--surface); }
 
-.only-mobile { display: none; }
 
 /* ---------- Page layout: desktop (≥ 1100px) ---------- */
 .page {
@@ -428,7 +434,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   display: flex;
   align-items: center;
   gap: 2.98cqw;
-  font: 500 3.15cqw/1.1 "Inter", system-ui, sans-serif;
+  font: 400 3.15cqw/1.1 var(--font);
   letter-spacing: .03cqw;
   color: inherit;
 }
@@ -437,7 +443,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 .story__logo span {
   position: absolute;
   transform: translateX(-50%);
-  font: 700 3.83cqw/.9 var(--font-logo);
+  font: 400 3.83cqw/.9 var(--font);
   letter-spacing: -.19cqw;
   white-space: nowrap;
 }
@@ -448,14 +454,14 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 .story__kicker {
   position: absolute;
   left: var(--tx); top: var(--ky);
-  font: 700 3.51cqw/.8 var(--font-display);
+  font: 400 3.51cqw/.8 var(--font);
   letter-spacing: -.105cqw;
   text-transform: uppercase;
 }
 .story__name {
   position: absolute;
   left: var(--tx); top: var(--ny);
-  font: 800 var(--nf)/.9 var(--font-display);
+  font: 400 var(--nf)/.9 var(--font);
   letter-spacing: -.03em;
   white-space: pre-line;
 }
@@ -572,7 +578,6 @@ html.bio-open { overflow: hidden; }
     flex-direction: column;
     gap: var(--gap);
   }
-  .only-mobile { display: block; }
   .theme-toggle { display: none; }
 
   .pill--name   { order: 1; }
@@ -587,7 +592,7 @@ html.bio-open { overflow: hidden; }
     flex-direction: column;
     gap: 32px;
     width: 100%;
-    padding: 44px 0 50px;
+    padding: 44px 0 100px;
     color: var(--ink-soft);
   }
   .bio__close { align-self: center; }
