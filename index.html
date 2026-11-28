@@ -30,10 +30,10 @@
         <p>New York–based multidisciplinary designer specializing in design systems and digital experiences. A practice spanning interactive design, UI &amp; UX, motion and prototyping, bridging brand and product to build work that is both functional and visually distinctive.</p>
         <button class="more-btn" type="button" data-open-about aria-label="More about Martin" aria-expanded="false" aria-controls="bio-panel">
           <svg width="42" height="25" viewBox="0 0 42 25" aria-hidden="true">
-            <rect width="42" height="25" rx="12.5" fill="currentColor" fill-opacity="0.1"/>
-            <circle cx="17" cy="12.5" r="1" fill="currentColor"/>
-            <circle cx="21" cy="12.5" r="1" fill="currentColor"/>
-            <circle cx="25" cy="12.5" r="1" fill="currentColor"/>
+            <rect class="more-btn__pill" width="42" height="25" rx="12.5" fill="currentColor"/>
+            <circle class="more-btn__dot" cx="17" cy="12.5" r="1" fill="currentColor"/>
+            <circle class="more-btn__dot" cx="21" cy="12.5" r="1" fill="currentColor"/>
+            <circle class="more-btn__dot" cx="25" cy="12.5" r="1" fill="currentColor"/>
           </svg>
         </button>
       </div>
@@ -61,20 +61,20 @@
         <span class="projects__arrow" aria-hidden="true">→</span>
         <div class="projects__title">
           <h2 id="projects-title">Selected projects</h2>
-          <span class="chip projects__current" aria-live="polite">Eji.com</span>
+          <span class="chip projects__current" aria-live="polite"><span>Eji.com</span></span>
         </div>
       </div>
       <ul class="projects__list">
         <li class="project">
-          <span class="chip project__tag">Eji.com</span>
+          <span class="chip project__tag"><span>Eji.com</span></span>
           <span class="project__thumb"><img src="assets/img/project-mit.png" alt="Eji.com shown on a tablet" loading="lazy"></span>
         </li>
         <li class="project">
-          <span class="chip project__tag">EJI Calendar</span>
+          <span class="chip project__tag"><span>EJI Calendar</span></span>
           <span class="project__thumb"><img src="assets/img/project-eji-segregation.png" alt="EJI Calendar shown on two phones" loading="lazy"></span>
         </li>
         <li class="project">
-          <span class="chip project__tag">The legacy site</span>
+          <span class="chip project__tag"><span>The legacy site</span></span>
           <span class="project__thumb"><img src="assets/img/project-eji-legacy.png" alt="The legacy site shown on a phone" loading="lazy"></span>
         </li>
       </ul>
@@ -85,9 +85,9 @@
       <div class="viewer__progress" aria-hidden="true"></div>
 
       <div class="viewer__nav">
-        <button class="chip chip--icon" type="button" data-prev aria-label="Previous slide">←</button>
-        <span class="chip viewer__title">Creative Capital</span>
-        <button class="chip chip--icon" type="button" data-next aria-label="Next slide">→</button>
+        <button class="chip chip--icon" type="button" data-prev aria-label="Previous slide"><span>←</span></button>
+        <span class="chip viewer__title"><span>Creative Capital</span></span>
+        <button class="chip chip--icon" type="button" data-next aria-label="Next slide"><span>→</span></button>
       </div>
 
       <div class="viewer__media">
@@ -101,7 +101,7 @@
   <!-- About: the bio card expands over the left half (Figma "home-about") -->
   <div class="bio-scrim" hidden></div>
   <section class="bio-panel" id="bio-panel" aria-labelledby="about-info" hidden>
-    <button class="chip bio-panel__close" type="button">Close</button>
+    <button class="chip bio-panel__close" type="button"><span>Close</span></button>
     <div class="bio-panel__content">
       <div class="bio-panel__row">
         <h2 id="about-info">Information</h2>

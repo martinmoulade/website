@@ -23,6 +23,36 @@
   --font-display: "PP Mori", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-logo: "PP Fragment Sans", "PP Fragment", "Helvetica Neue", Arial, sans-serif;
 
+  /* ---------- Motion system ----------
+     Every transition and animation on the site uses these tokens; no one-off curves or timings.
+     Easing
+       --ease-out      movement and size: things arriving, opening, revealing (fast start, long settle)
+       --ease-in-out   things leaving, closing, moving between two places
+       --ease-fade     every opacity and colour change, so fades stay smooth and even
+       --ease-bounce   a small overshoot for playful moments (hover pops, a card opening)
+     Duration
+       --dur-fast      200ms  hovers, text clearing away
+       --dur-base      400ms  colour changes, small elements
+       --dur-medium    600ms  closing, crossfades
+       --dur-slow      900ms  opening, modules revealing
+       --dur-text      800ms  text fading in (bio copy, open card text)
+       --dur-intro    1600ms  the page's opening animation
+     Rhythm
+       --stagger       150ms  gap between items that appear one after another
+       --intro-pause   300ms  blank page before the opening animation starts */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-fade: cubic-bezier(.4, 0, .2, 1);
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-medium: 600ms;
+  --dur-slow: 900ms;
+  --dur-text: 800ms;
+  --dur-intro: 1600ms;
+  --stagger: 150ms;
+  --intro-pause: 300ms;
+
   color-scheme: light;
 }
 
@@ -58,7 +88,7 @@ body {
   color: var(--ink);
   font: 400 12px/1.2 var(--font);
   -webkit-font-smoothing: antialiased;
-  transition: background-color .3s ease, color .3s ease;
+  transition: background-color var(--dur-base) var(--ease-fade), color var(--dur-base) var(--ease-fade);
 }
 h2, h3, p, ul { margin: 0; padding: 0; font: inherit; }
 ul { list-style: none; }
@@ -89,9 +119,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: var(--chip);
   color: #000;
   white-space: nowrap;
-  transition: background-color .2s ease;
+  transition: background-color var(--dur-fast) var(--ease-fade);
 }
 button.chip:hover { background: rgba(0, 0, 0, 0.18); }
+/* Labels inside pills and chips are trimmed to cap height and baseline (as in Figma), so the
+   letters themselves, not the font's line box, sit in the vertical centre of the 25px pill */
+:is(.pill, .chip) > span { text-box: trim-both cap alphabetic; }
 /* Chips sit on themed surfaces, except on the orange viewer and the showreel */
 .chip { color: var(--ink); }
 .viewer .chip, .showreel .chip { color: #000; background: rgba(0, 0, 0, 0.1); }
@@ -116,7 +149,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 }
 
 .pill--name  { grid-column: 1; grid-row: 1; }
-.pill--index { grid-column: 2; grid-row: 1; transition: background-color .2s; }
+.pill--index { grid-column: 2; grid-row: 1; transition: background-color var(--dur-fast) var(--ease-fade); }
 .pill--index:hover { background: var(--chip); }
 .bio         { grid-column: 1; grid-row: 2; }
 .media-col   { grid-column: 2; grid-row: 2; }
@@ -136,7 +169,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   background: var(--surface);
   color: var(--ink);
 }
-.theme-toggle svg { transition: transform .3s ease; }
+.theme-toggle svg { transition: transform var(--dur-base) var(--ease-bounce); }
 .theme-toggle:hover svg { transform: scale(2); }
 
 /* ---------- Bio ---------- */
@@ -150,8 +183,19 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 .bio__inner { width: 100%; max-width: 248px; }
 .bio__inner p { margin-bottom: 20px; }
 .more-btn { display: block; color: var(--ink); border-radius: 13px; }
-.more-btn svg { display: block; transition: transform .2s ease; }
-.more-btn:hover svg { transform: scale(1.08); }
+.more-btn svg { display: block; }
+/* Same hover as the other buttons (chips): the pill darkens from 10% to 18% */
+.more-btn__pill { fill-opacity: .1; transition: fill-opacity var(--dur-fast) var(--ease-fade); }
+.more-btn:hover .more-btn__pill { fill-opacity: .18; }
+/* On hover the three dots bob once, one after another */
+@media (hover: hover) {
+  .more-btn:hover .more-btn__dot { animation: dot-wave var(--dur-medium) var(--ease-in-out); }
+  .more-btn:hover .more-btn__dot:nth-child(3) { animation-delay: var(--stagger); }
+  .more-btn:hover .more-btn__dot:nth-child(4) { animation-delay: calc(2 * var(--stagger)); }
+}
+@keyframes dot-wave {
+  50% { transform: translateY(-1.25px); }
+}
 
 /* ---------- Contact + showreel column ---------- */
 .media-col {
@@ -167,7 +211,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   min-height: 0;
   border-radius: 120px;
   background: var(--contact-bg);
-  transition: background-color .3s ease;
+  transition: background-color var(--dur-base) var(--ease-fade);
 }
 .contact__icon {
   display: grid;
@@ -176,7 +220,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   height: 72px;
   border-radius: 100px;
   background: var(--amber);
-  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+  transition: transform var(--dur-base) var(--ease-bounce);
 }
 .contact:hover .contact__icon { transform: scale(1.12); }
 
@@ -197,7 +241,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   max-width: none;
   object-fit: cover;
 }
-.showreel.is-playing .showreel__img { animation: reel 9s ease-in-out infinite alternate; }
+.showreel.is-playing .showreel__img { animation: reel 9s var(--ease-in-out) infinite alternate; /* slow ambient loop */ }
 @keyframes reel {
   0%   { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
   50%  { transform: scale(1.18) rotate(4deg); filter: hue-rotate(-25deg); }
@@ -247,7 +291,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 .project:hover .project__thumb img { transform: scale(1.04); }
 
@@ -265,7 +309,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   padding: 39px 9px 10px;
   border-radius: var(--radius);
   background: var(--viewer-bg, var(--orange));
-  transition: background-color .6s ease;
+  transition: background-color var(--dur-medium) var(--ease-fade);
   overflow: hidden;
 }
 
@@ -293,7 +337,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   transform: scaleX(0);
 }
 .viewer__progress i.is-done::after { transform: scaleX(1); }
-.viewer__progress i.is-active::after { animation: fill var(--slide-ms, 6000ms) linear forwards; }
+.viewer__progress i.is-active::after { animation: fill var(--slide-ms, 6000ms) linear forwards; } /* a timer: linear on purpose */
 .viewer.is-paused .viewer__progress i.is-active::after { animation-play-state: paused; }
 @keyframes fill { to { transform: scaleX(1); } }
 
@@ -325,7 +369,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity .6s ease;
+  transition: opacity var(--dur-medium) var(--ease-fade);
 }
 .viewer__bgs img.is-active { opacity: 1; }
 
@@ -347,7 +391,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   color: var(--story-ink);
   opacity: 0;
   transform: scale(.97);
-  transition: opacity .5s ease, transform .5s ease;
+  transition: opacity var(--dur-medium) var(--ease-fade), transform var(--dur-slow) var(--ease-out);
 }
 .story.is-active { opacity: 1; transform: none; }
 
@@ -441,14 +485,15 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   clip-path: var(--clip-from);
   scale: .975;
   transform-origin: 25% 20%; /* roughly where the bio card sits */
-  /* closing: waits for the text to fade, then pulls back in, no bounce */
-  transition: clip-path .55s cubic-bezier(.7, 0, .2, 1) .1s, scale .55s cubic-bezier(.7, 0, .2, 1) .1s;
+  /* closing: waits for the text to clear, then pulls back in, no bounce */
+  transition: clip-path var(--dur-medium) var(--ease-in-out) calc(var(--dur-fast) / 2),
+              scale var(--dur-medium) var(--ease-in-out) calc(var(--dur-fast) / 2);
 }
 .bio-open .bio-panel {
   clip-path: inset(0 round var(--panel-radius));
   scale: 1;
-  /* opening: strong ease-out (fast start, long settle), then a touch of overshoot */
-  transition: clip-path .8s cubic-bezier(.16, 1, .3, 1), scale .9s cubic-bezier(.34, 1.7, .5, 1);
+  /* opening: fast start, long settle, with a touch of overshoot on the size */
+  transition: clip-path var(--dur-slow) var(--ease-out), scale var(--dur-slow) var(--ease-bounce);
 }
 
 .bio-panel__close {
@@ -458,20 +503,24 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   translate: -50% 0;
 }
 .bio-panel__content { display: flex; flex-direction: column; gap: 40px; width: 100%; }
-/* Text: rises a few pixels as it fades in, one row after another; fades out together, quickly */
-.bio-panel__close, .bio-panel__row {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity .2s ease-in, transform .2s ease-in;
+/* ---------- Text fade (one rule for the bio copy and the full description) ----------
+   Appearing: a plain fade in place over --dur-text, as a single block.
+   Disappearing: a quick fade over --dur-fast.
+   Only the start differs: each text waits for its own card to be in place (--text-delay). */
+:is(.bio-panel__close, .bio-panel__content, .bio__inner) {
+  transition: opacity var(--dur-text) var(--ease-fade) var(--text-delay);
 }
-.bio-open :is(.bio-panel__close, .bio-panel__row) {
-  opacity: 1;
-  transform: none;
-  transition: opacity .6s cubic-bezier(.25, .1, .25, 1) var(--d), transform .8s cubic-bezier(.16, 1, .3, 1) var(--d);
+/* the description waits for the card to be mostly open */
+:is(.bio-panel__close, .bio-panel__content) { --text-delay: var(--dur-base); opacity: 0; }
+/* the bio copy waits for the open card to finish closing over it */
+.bio__inner { --text-delay: calc(var(--dur-fast) / 2 + var(--dur-medium)); }
+/* appearing / disappearing */
+.bio-open :is(.bio-panel__close, .bio-panel__content) { opacity: 1; }
+.bio-open .bio__inner,
+:root:not(.bio-open) :is(.bio-panel__close, .bio-panel__content) {
+  transition: opacity var(--dur-fast) var(--ease-fade);
 }
-.bio-panel__close { --d: .3s; }
-.bio-panel__row { --d: .38s; }
-.bio-panel__row + .bio-panel__row { --d: .48s; }
+.bio-open .bio__inner { opacity: 0; }
 
 .bio-panel__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .bio-panel__body p + p { margin-top: 1.2em; }
@@ -479,11 +528,14 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 .bio-panel__services { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 
 /* The modules underneath fade away once the card covers them, so nothing shows through its corners */
-:is(.bio, .contact, .showreel, .projects) { transition: opacity .3s ease; }
-.bio-open :is(.bio, .contact, .showreel, .projects) { opacity: 0; transition: opacity .3s ease .35s; }
+:is(.contact, .showreel, .projects) { transition: opacity var(--dur-base) var(--ease-fade); }
+.bio-open :is(.contact, .showreel, .projects) { opacity: 0; transition: opacity var(--dur-base) var(--ease-fade) var(--dur-base); }
+
+/* The bio card itself stays put (its corners sit inside the open card's); only its copy and
+   button fade, using the text fade above */
 @media (max-width: 699px) {
-  .viewer { transition: background-color .6s ease, opacity .3s ease; }
-  .bio-open .viewer { opacity: 0; transition: opacity .3s ease .35s; }
+  .viewer { transition: background-color var(--dur-medium) var(--ease-fade), opacity var(--dur-base) var(--ease-fade); }
+  .bio-open .viewer { opacity: 0; transition: opacity var(--dur-base) var(--ease-fade) var(--dur-base); }
 }
 
 /* Lock the page behind the open panel */
@@ -552,7 +604,8 @@ html.bio-open { overflow: hidden; }
   .projects__title h2 { opacity: .5; text-align: center; }
   .projects__list { width: 100%; height: auto; flex: none; margin-top: 34px; min-height: 0; }
   .project { display: flex; flex-direction: column; gap: 10px; }
-  .project__tag { display: flex; width: 100%; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+  .project__tag { display: flex; width: 100%; padding: 0 8px; }
+  .project__tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .project__thumb { height: auto; aspect-ratio: 105.17 / 135.47; border-radius: 19px; }
 
   .bio-panel { --panel-radius: 40px; justify-content: flex-start; padding: 80px 28px 40px; }
@@ -564,11 +617,15 @@ html.bio-open { overflow: hidden; }
 
 /* ---------- Opening animation (intro.js sets a random delay and scale per box) ---------- */
 .is-intro :is(.pill, .theme-toggle, .bio, .contact, .showreel, .projects, .viewer) {
-  animation: intro var(--intro-dur, 1.6s) cubic-bezier(.2, .7, .2, 1) var(--intro-delay, 0ms) backwards;
+  animation:
+    intro-fade var(--dur-intro) var(--ease-fade) var(--intro-delay, 0ms) backwards,
+    intro-scale var(--dur-intro) var(--ease-out) var(--intro-delay, 0ms) backwards;
 }
-@keyframes intro {
-  from { opacity: 0; transform: scale(var(--intro-scale, .975)); }
-}
+@keyframes intro-fade { from { opacity: 0; } }
+@keyframes intro-scale { from { transform: scale(var(--intro-scale, .975)); } }
+/* Mobile: modules below the fold wait hidden, then fade in as they're scrolled into view */
+.page .reveal-wait { opacity: 0; animation: none; transition: none; }
+.page .is-revealing { animation: intro-fade var(--dur-slow) var(--ease-fade) both; }
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {

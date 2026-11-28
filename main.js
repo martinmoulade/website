@@ -72,7 +72,9 @@
     root.classList.remove('bio-open');
     moreBtn.setAttribute('aria-expanded', 'false');
     moreBtn.focus({ preventScroll: true });
-    closing = setTimeout(() => { panel.hidden = true; scrim.hidden = true; }, 750);
+    // Hide once the close transition (--dur-fast / 2 delay + --dur-medium) is over
+    const token = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+    closing = setTimeout(() => { panel.hidden = true; scrim.hidden = true; }, token('--dur-fast') / 2 + token('--dur-medium') + 50);
   };
 
   moreBtn.addEventListener('click', openAbout);
@@ -91,7 +93,7 @@
   });
 
   /* ---------- Selected projects: desktop tag follows the hovered thumbnail ---------- */
-  const current = document.querySelector('.projects__current');
+  const current = document.querySelector('.projects__current > span');
   const projects = [...document.querySelectorAll('.project')];
   const defaultTag = current.textContent;
   projects.forEach((p) => {

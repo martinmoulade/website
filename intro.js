@@ -1,23 +1,41 @@
-// Opening animation: the modules fade in and settle from a slightly smaller scale,
-// one after another in a random order. Each module starts while the previous one
-// is still finishing, so they overlap. Runs before the first paint (not deferred).
-// To remove it, delete this file and its <script> tag in index.html.
+// Opening animation: the modules fade in and settle from a slightly smaller scale, one after
+// another, each starting while the previous one is still finishing. Runs before the first
+// paint (not deferred). To remove it, delete this file and its <script> tag in index.html.
+//
+// Desktop and tablet: the modules come in in a random order.
+// Mobile: the modules on screen come in from top to bottom; the ones further down stay hidden
+// and fade in as they're scrolled into view.
 (() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const START = 300;     // short pause on the blank page before the first module
-  const DURATION = 1600; // how long one module takes to fade in
-  const STEP = 150;     // next module starts this long after the previous one (less than DURATION = overlap)
+  // Timing comes from the motion tokens in styles.css
+  const token = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  const START = token('--intro-pause');  // short pause on the blank page before the first module
+  const DURATION = token('--dur-intro'); // how long one module takes to fade in
+  const STEP = token('--stagger');       // next module starts this long after the previous one
 
   const page = document.querySelector('.page');
   const $ = (s) => [...page.querySelectorAll(s)];
-  // The header pills and theme dot come in together as one module
-  const modules = [$('.pill, .theme-toggle'), $('.bio'), $('.contact'), $('.showreel'), $('.projects'), $('.viewer')];
+  const mobile = window.matchMedia('(max-width: 699px)').matches;
 
-  // Random order
-  for (let i = modules.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [modules[i], modules[j]] = [modules[j], modules[i]];
+  let modules;
+  if (mobile) {
+    // One column: every box is its own module, in the order they sit on the page
+    const boxes = $('.pill, .bio, .contact, .showreel, .projects, .viewer')
+      .filter((el) => getComputedStyle(el).display !== 'none')
+      .map((el) => ({ el, top: el.getBoundingClientRect().top }))
+      .sort((a, b) => a.top - b.top);
+    const fold = window.innerHeight;
+    modules = boxes.filter((b) => b.top < fold).map((b) => [b.el]);
+    revealOnScroll(boxes.filter((b) => b.top >= fold).map((b) => b.el));
+  } else {
+    // The header pills and theme dot come in together as one module
+    modules = [$('.pill, .theme-toggle'), $('.bio'), $('.contact'), $('.showreel'), $('.projects'), $('.viewer')];
+    // Random order
+    for (let i = modules.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [modules[i], modules[j]] = [modules[j], modules[i]];
+    }
   }
 
   modules.forEach((boxes, i) => {
@@ -27,9 +45,23 @@
       box.style.setProperty('--intro-scale', scale);
     });
   });
-  page.style.setProperty('--intro-dur', `${DURATION}ms`);
   page.classList.add('is-intro');
 
   // Drop the class once everything has landed so hover transforms behave normally
   setTimeout(() => page.classList.remove('is-intro'), START + (modules.length - 1) * STEP + DURATION + 100);
+
+  // Mobile: modules below the fold wait hidden, then fade in once they enter the screen
+  function revealOnScroll(els) {
+    if (!els.length || !('IntersectionObserver' in window)) return;
+    els.forEach((el) => el.classList.add('reveal-wait'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        io.unobserve(target);
+        // The class stays once played, so the module never picks up the opening animation again
+        target.classList.replace('reveal-wait', 'is-revealing');
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    els.forEach((el) => io.observe(el));
+  }
 })();
