@@ -580,9 +580,9 @@ html.bio-open { overflow: hidden; }
     flex-direction: column;
     gap: var(--gap);
   }
-  .theme-toggle { display: none; }
 
-  .pill--name   { order: 1; }
+  /* the theme dot sits at the top right, next to the name pill (it's positioned absolutely) */
+  .pill--name   { order: 1; margin-right: calc(var(--pill-h) + var(--gap)); }
   .bio          { order: 2; height: 400px; padding: 6px 40px; }
   /* The bio card grows in place, pushing the modules below down:
      opening uses --dur-expand / --ease-out, closing --dur-medium / --ease-in-out */

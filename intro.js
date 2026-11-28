@@ -21,7 +21,7 @@
   let modules;
   if (mobile) {
     // One column: every box is its own module, in the order they sit on the page
-    const boxes = $('.pill, .bio, .contact, .showreel, .projects, .viewer')
+    const boxes = $('.pill, .theme-toggle, .bio, .contact, .showreel, .projects, .viewer')
       .filter((el) => getComputedStyle(el).display !== 'none')
       .map((el) => ({ el, top: el.getBoundingClientRect().top }))
       .sort((a, b) => a.top - b.top);
