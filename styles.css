@@ -186,9 +186,11 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   padding: 6px 50px;
   border-radius: 100px;
 }
-.bio__inner { width: 100%; max-width: 248px; }
-.bio__inner p { margin-bottom: 20px; }
-.more-btn { display: block; color: var(--ink); border-radius: 13px; }
+/* The short bio copy is centred in the card on its own (trimmed to cap height and baseline, as
+   in Figma); the three-dots button hangs just below it, outside the centring */
+.bio__inner { position: relative; width: 100%; max-width: 248px; }
+.bio__inner p { text-box: trim-both cap alphabetic; }
+.more-btn { position: absolute; top: calc(100% + 20px); left: 0; display: block; color: var(--ink); border-radius: 13px; }
 .more-btn svg { display: block; }
 /* Same hover as the other buttons (chips): the pill darkens from 10% to 18% */
 .more-btn__pill { fill-opacity: .1; transition: fill-opacity var(--dur-fast) var(--ease-fade); }
@@ -590,12 +592,16 @@ html.bio-open { overflow: hidden; }
   .bio.is-expanded .bio__more {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    position: relative;
     width: 100%;
-    padding: 44px 0 100px;
+    /* the description is centred with equal space above and below it, like the short bio copy */
+    --more-space: 120px;
+    padding: var(--more-space) 0;
     color: var(--ink-soft);
   }
-  .bio__close { align-self: center; }
+  /* Close hangs below the description, outside the centring, with the same 47px gap as the
+     three-dots button under the short bio copy */
+  .bio__close { position: absolute; top: calc(100% - var(--more-space) + 47px); left: 50%; translate: -50% 0; }
   .bio__more-content { display: flex; flex-direction: column; gap: 32px; }
   .viewer       { order: 3; }
   .projects     { order: 4; }
@@ -605,8 +611,8 @@ html.bio-open { overflow: hidden; }
   .pill--index  { order: 7; margin-right: 0; }
 
   /* Figma mobile: text left-aligned, the three-dots button centred 47px below it */
-  .bio__inner { max-width: none; display: flex; flex-direction: column; align-items: center; }
-  .bio__inner p { align-self: stretch; margin-bottom: 47px; text-box: trim-both cap alphabetic; }
+  .bio__inner { max-width: none; }
+  .more-btn { top: calc(100% + 47px); left: 50%; translate: -50% 0; }
 
   .viewer {
     --radius: 70px;
