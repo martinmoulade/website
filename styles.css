@@ -639,7 +639,12 @@ html.bio-open { overflow: hidden; }
   .projects__list { width: 100%; height: auto; flex: none; margin-top: 34px; min-height: 0; }
   .project { display: flex; flex-direction: column; gap: 10px; }
   .project__tag { display: flex; width: 100%; padding: 0 8px; }
-  .project__tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* The label is trimmed to cap height, so give its clipping box room for descenders (g, y, j)
+     and accents without changing its size in the layout; long names still end in "…" */
+  .project__tag > span {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding-block: .3em; margin-block: -.3em;
+  }
   .project__thumb { height: auto; aspect-ratio: 105.17 / 135.47; border-radius: 19px; }
 
   .bio-panel { --panel-radius: 40px; justify-content: flex-start; padding: 80px 28px 40px; }
