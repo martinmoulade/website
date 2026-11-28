@@ -61,7 +61,7 @@
         // The class stays once played, so the module never picks up the opening animation again
         target.classList.replace('reveal-wait', 'is-revealing');
       });
-    }, { rootMargin: '0px 0px -10% 0px' });
+    }, { threshold: 0.2 }); // a fifth of the module on screen; works for the last module on the page too
     els.forEach((el) => io.observe(el));
   }
 })();

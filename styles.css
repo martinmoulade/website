@@ -604,7 +604,9 @@ html.bio-open { overflow: hidden; }
   .showreel     { order: 6; height: 212.5px; }
   .pill--index  { order: 7; margin-right: 0; }
 
-  .bio__inner { max-width: none; }
+  /* Figma mobile: text left-aligned, the three-dots button centred 47px below it */
+  .bio__inner { max-width: none; display: flex; flex-direction: column; align-items: center; }
+  .bio__inner p { align-self: stretch; margin-bottom: 47px; text-box: trim-both cap alphabetic; }
 
   .viewer {
     --radius: 70px;
