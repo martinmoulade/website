@@ -23,21 +23,22 @@
     applyTheme(next);
   });
 
-  /* ---------- About: the bio card expands over the left half ---------- */
+  /* ---------- About ----------
+     Desktop and tablet: the bio card grows over the left half (an overlay panel).
+     Mobile: the bio card itself grows taller and pushes the modules below it down. */
   const bio = document.querySelector('.bio');
   const panel = document.getElementById('bio-panel');
   const scrim = document.querySelector('.bio-scrim');
   const moreBtn = document.querySelector('[data-open-about]');
   const closeBtn = panel.querySelector('.bio-panel__close');
   const mobile = window.matchMedia('(max-width: 699px)');
+  const token = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let closing = 0;
 
-  // Where the open panel sits: the bio + projects area on desktop/tablet, almost full screen on mobile
+  // --- Desktop / tablet: overlay panel ---
+  // Where the open panel sits: the bio + projects area
   const target = () => {
-    if (mobile.matches) {
-      const pill = document.querySelector('.pill--name').getBoundingClientRect();
-      return { left: 10, top: Math.max(10, pill.bottom + 10), right: innerWidth - 10, bottom: innerHeight - 10 };
-    }
     const a = bio.getBoundingClientRect();
     const b = document.querySelector('.projects').getBoundingClientRect();
     return { left: a.left, top: a.top, right: b.right, bottom: Math.min(b.bottom, innerHeight - 10) };
@@ -49,7 +50,7 @@
     return `inset(${r.top - t.top}px ${t.right - r.right}px ${t.bottom - r.bottom}px ${r.left - t.left}px round ${radius})`;
   };
 
-  const openAbout = () => {
+  const openOverlay = () => {
     clearTimeout(closing);
     const t = target();
     Object.assign(panel.style, {
@@ -65,23 +66,87 @@
     closeBtn.focus({ preventScroll: true });
   };
 
-  const closeAbout = () => {
-    if (!root.classList.contains('bio-open')) return;
+  const closeOverlay = () => {
     const t = panel.getBoundingClientRect();
     panel.style.setProperty('--clip-from', bioClip(t));
     root.classList.remove('bio-open');
     moreBtn.setAttribute('aria-expanded', 'false');
     moreBtn.focus({ preventScroll: true });
     // Hide once the close transition (--dur-fast / 2 delay + --dur-medium) is over
-    const token = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
     closing = setTimeout(() => { panel.hidden = true; scrim.hidden = true; }, token('--dur-fast') / 2 + token('--dur-medium') + 50);
+  };
+
+  // --- Mobile: the bio card expands in place ---
+  // A copy of the full description lives inside the bio card for this
+  const more = document.createElement('div');
+  more.className = 'bio__more';
+  const inlineClose = closeBtn.cloneNode(true);
+  inlineClose.className = 'chip bio__close';
+  const inlineContent = panel.querySelector('.bio-panel__content').cloneNode(true);
+  inlineContent.className = 'bio__more-content';
+  inlineContent.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  more.append(inlineClose, inlineContent);
+  bio.appendChild(more);
+  let inlineBusy = false;
+
+  const openInline = async () => {
+    if (inlineBusy || bio.classList.contains('is-open')) return;
+    inlineBusy = true;
+    bio.style.height = `${bio.offsetHeight}px`;
+    bio.classList.add('is-open');               // the short bio copy fades out
+    moreBtn.setAttribute('aria-expanded', 'true');
+    await wait(token('--dur-fast'));
+    bio.classList.add('is-expanded');           // swap to the full description (still invisible)
+    bio.style.height = `${bio.scrollHeight}px`; // grow to fit it, pushing the modules below down
+    void bio.offsetWidth;
+    bio.classList.add('is-shown');              // the description fades in
+    inlineClose.focus({ preventScroll: true });
+    await wait(token('--dur-slow'));
+    bio.style.height = 'auto';                  // stay fitted if the text reflows
+    inlineBusy = false;
+  };
+
+  const closeInline = async () => {
+    if (inlineBusy || !bio.classList.contains('is-open')) return;
+    inlineBusy = true;
+    bio.classList.remove('is-shown');           // the description fades out
+    moreBtn.setAttribute('aria-expanded', 'false');
+    await wait(token('--dur-fast'));
+    bio.style.height = `${bio.offsetHeight}px`;
+    bio.classList.remove('is-expanded');        // swap back to the short copy (still invisible)
+    void bio.offsetWidth;
+    bio.classList.remove('is-open');            // shrink back; the short copy fades in after
+    bio.style.height = '';
+    moreBtn.focus({ preventScroll: true });
+    await wait(token('--dur-medium'));
+    inlineBusy = false;
+  };
+
+  // Snap the in-place version shut if the window grows past mobile
+  const resetInline = () => {
+    bio.classList.remove('is-open', 'is-expanded', 'is-shown');
+    bio.style.height = '';
+    inlineBusy = false;
+  };
+
+  // --- Wiring ---
+  const isOpen = () => root.classList.contains('bio-open') || bio.classList.contains('is-open');
+  const openAbout = () => (mobile.matches ? openInline() : openOverlay());
+  const closeAbout = () => {
+    if (root.classList.contains('bio-open')) closeOverlay();
+    else if (bio.classList.contains('is-open')) closeInline();
   };
 
   moreBtn.addEventListener('click', openAbout);
   closeBtn.addEventListener('click', closeAbout);
+  inlineClose.addEventListener('click', closeAbout);
   scrim.addEventListener('click', closeAbout);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAbout(); });
-  window.addEventListener('resize', () => { if (root.classList.contains('bio-open')) openAbout(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) closeAbout(); });
+  window.addEventListener('resize', () => { if (root.classList.contains('bio-open')) openOverlay(); });
+  mobile.addEventListener('change', () => {
+    if (!mobile.matches) resetInline();
+    else if (root.classList.contains('bio-open')) { root.classList.remove('bio-open'); panel.hidden = true; scrim.hidden = true; }
+  });
 
   /* ---------- Showreel ---------- */
   const reel = document.querySelector('.showreel');

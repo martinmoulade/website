@@ -505,20 +505,26 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
    Appearing: a plain fade in place over --dur-reveal, as a single block.
    Disappearing: a quick fade over --dur-fast.
    Only the start differs: each text waits for its own card to be in place (--text-delay). */
-:is(.bio-panel__close, .bio-panel__content, .bio__inner) {
+:is(.bio-panel__close, .bio-panel__content, .bio__more, .bio__inner) {
   transition: opacity var(--dur-reveal) var(--ease-fade) var(--text-delay);
 }
 /* the description waits for the card to be mostly open */
-:is(.bio-panel__close, .bio-panel__content) { --text-delay: var(--dur-base); opacity: 0; }
+:is(.bio-panel__close, .bio-panel__content, .bio__more) { --text-delay: var(--dur-base); opacity: 0; }
 /* the bio copy waits for the open card to finish closing over it */
 .bio__inner { --text-delay: calc(var(--dur-fast) / 2 + var(--dur-medium)); }
-/* appearing / disappearing */
-.bio-open :is(.bio-panel__close, .bio-panel__content) { opacity: 1; }
+/* appearing / disappearing (desktop: .bio-open on the page; mobile: .is-open / .is-shown on the bio) */
+.bio-open :is(.bio-panel__close, .bio-panel__content),
+.bio.is-shown .bio__more { opacity: 1; }
 .bio-open .bio__inner,
-:root:not(.bio-open) :is(.bio-panel__close, .bio-panel__content) {
+.bio.is-open .bio__inner,
+:root:not(.bio-open) :is(.bio-panel__close, .bio-panel__content),
+.bio:not(.is-shown) .bio__more {
   transition: opacity var(--dur-fast) var(--ease-fade);
 }
-.bio-open .bio__inner { opacity: 0; }
+:is(.bio-open, .bio.is-open) .bio__inner { opacity: 0; }
+
+/* The in-place description used on mobile; never shown on larger screens */
+.bio__more { display: none; }
 
 .bio-panel__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .bio-panel__body p + p { margin-top: 1.2em; }
@@ -569,6 +575,21 @@ html.bio-open { overflow: hidden; }
 
   .pill--name   { order: 1; }
   .bio          { order: 2; height: 400px; padding: 6px 40px; }
+  /* The bio card grows in place, pushing the modules below down:
+     opening uses --dur-slow / --ease-out, closing --dur-medium / --ease-in-out (same as desktop) */
+  .bio { overflow: hidden; transition: height var(--dur-medium) var(--ease-in-out); }
+  .bio.is-open { transition: height var(--dur-slow) var(--ease-out); }
+  .bio.is-expanded .bio__inner { display: none; }
+  .bio.is-expanded .bio__more {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+    padding: 44px 0 50px;
+    color: var(--ink-soft);
+  }
+  .bio__close { align-self: center; }
+  .bio__more-content { display: flex; flex-direction: column; gap: 32px; }
   .viewer       { order: 3; }
   .projects     { order: 4; }
   .media-col    { display: contents; }
