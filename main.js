@@ -23,17 +23,63 @@
     applyTheme(next);
   });
 
-  /* ---------- About popup ---------- */
-  const about = document.querySelector('.about');
-  document.querySelectorAll('[data-open-about]').forEach((btn) =>
-    btn.addEventListener('click', () => about.showModal())
-  );
-  // Close when clicking the blurred backdrop
-  about.addEventListener('click', (e) => {
-    const r = about.getBoundingClientRect();
-    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (!inside) about.close();
-  });
+  /* ---------- About: the bio card expands over the left half ---------- */
+  const bio = document.querySelector('.bio');
+  const panel = document.getElementById('bio-panel');
+  const scrim = document.querySelector('.bio-scrim');
+  const moreBtn = document.querySelector('[data-open-about]');
+  const closeBtn = panel.querySelector('.bio-panel__close');
+  const mobile = window.matchMedia('(max-width: 699px)');
+  let closing = 0;
+
+  // Where the open panel sits: the bio + projects area on desktop/tablet, almost full screen on mobile
+  const target = () => {
+    if (mobile.matches) {
+      const pill = document.querySelector('.pill--name').getBoundingClientRect();
+      return { left: 10, top: Math.max(10, pill.bottom + 10), right: innerWidth - 10, bottom: innerHeight - 10 };
+    }
+    const a = bio.getBoundingClientRect();
+    const b = document.querySelector('.projects').getBoundingClientRect();
+    return { left: a.left, top: a.top, right: b.right, bottom: Math.min(b.bottom, innerHeight - 10) };
+  };
+  // The bio card's shape, expressed as a clip-path inside the panel
+  const bioClip = (t) => {
+    const r = bio.getBoundingClientRect();
+    const radius = getComputedStyle(bio).borderTopLeftRadius;
+    return `inset(${r.top - t.top}px ${t.right - r.right}px ${t.bottom - r.bottom}px ${r.left - t.left}px round ${radius})`;
+  };
+
+  const openAbout = () => {
+    clearTimeout(closing);
+    const t = target();
+    Object.assign(panel.style, {
+      left: `${t.left}px`, top: `${t.top}px`,
+      width: `${t.right - t.left}px`, height: `${t.bottom - t.top}px`,
+    });
+    panel.style.setProperty('--clip-from', bioClip(t));
+    panel.hidden = false;
+    scrim.hidden = false;
+    void panel.offsetWidth; // start from the bio card's shape
+    root.classList.add('bio-open');
+    moreBtn.setAttribute('aria-expanded', 'true');
+    closeBtn.focus({ preventScroll: true });
+  };
+
+  const closeAbout = () => {
+    if (!root.classList.contains('bio-open')) return;
+    const t = panel.getBoundingClientRect();
+    panel.style.setProperty('--clip-from', bioClip(t));
+    root.classList.remove('bio-open');
+    moreBtn.setAttribute('aria-expanded', 'false');
+    moreBtn.focus({ preventScroll: true });
+    closing = setTimeout(() => { panel.hidden = true; scrim.hidden = true; }, 750);
+  };
+
+  moreBtn.addEventListener('click', openAbout);
+  closeBtn.addEventListener('click', closeAbout);
+  scrim.addEventListener('click', closeAbout);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAbout(); });
+  window.addEventListener('resize', () => { if (root.classList.contains('bio-open')) openAbout(); });
 
   /* ---------- Showreel ---------- */
   const reel = document.querySelector('.showreel');

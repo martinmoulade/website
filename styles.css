@@ -14,6 +14,7 @@
   --orange: #e63700;
   --amber: #ffa601;
   --story-ink: #f8f7f2;
+  --panel-bg: #e4e4e4; /* --surface flattened onto --bg */
 
   --gap: 10px;
   --pill-h: 25px;
@@ -34,6 +35,7 @@
     --chip: rgba(255, 255, 255, 0.12);
     --contact-bg: #1f1d1b;
     --popup-bg: #1a1918;
+    --panel-bg: #232221;
     color-scheme: dark;
   }
 }
@@ -45,6 +47,7 @@
   --chip: rgba(255, 255, 255, 0.12);
   --contact-bg: #1f1d1b;
   --popup-bg: #1a1918;
+  --panel-bg: #232221;
   color-scheme: dark;
 }
 
@@ -104,7 +107,7 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: var(--pill-h) var(--rows, minmax(0, 400fr) minmax(0, 435fr));
+  grid-template-rows: var(--pill-h) minmax(0, 400fr) minmax(0, 435fr);
   gap: var(--gap);
   padding: var(--gap);
   height: 100vh;
@@ -112,14 +115,13 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   min-height: 760px;
 }
 
-/* Positions come from shuffle.js when it runs; the fallbacks are the Figma layout */
-.pill--name  { grid-column: var(--name-col, 1); grid-row: 1; }
-.pill--index { grid-column: var(--index-col, 2); grid-row: 1; margin-right: var(--index-mr, 0); transition: background-color .2s; }
+.pill--name  { grid-column: 1; grid-row: 1; }
+.pill--index { grid-column: 2; grid-row: 1; transition: background-color .2s; }
 .pill--index:hover { background: var(--chip); }
-.bio         { grid-column: var(--bio-col, 1); grid-row: var(--small-row, 2); }
-.media-col   { grid-column: var(--media-col, 2); grid-row: var(--small-row, 2); }
-.projects    { grid-column: var(--projects-col, 1 / 3); grid-row: var(--projects-row, 3); }
-.viewer      { grid-column: var(--viewer-col, 3 / 5); grid-row: 1 / 4; }
+.bio         { grid-column: 1; grid-row: 2; }
+.media-col   { grid-column: 2; grid-row: 2; }
+.projects    { grid-column: 1 / 3; grid-row: 3; }
+.viewer      { grid-column: 3 / 5; grid-row: 1 / 4; }
 
 .theme-toggle {
   position: absolute;
@@ -414,32 +416,78 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   white-space: pre-line;
 }
 
-/* ---------- About popup ---------- */
-.about {
-  width: min(1040px, calc(100% - 40px));
-  max-width: none;
-  max-height: calc(100% - 40px);
-  padding: 100px;
-  border: 0;
-  border-radius: 100px;
-  background: var(--popup-bg);
+/* ---------- About: expanded bio panel ----------
+   main.js sizes the panel over the left half and animates its clip-path
+   from the bio card's shape, so the card appears to grow. */
+/* Invisible layer: clicking anywhere outside the open card closes it */
+.bio-scrim { position: fixed; inset: 0; z-index: 4; }
+.bio-scrim[hidden], .bio-panel[hidden] { display: none; }
+/* The header pills stay above the open card's layer */
+.pill--name, .pill--index { position: relative; z-index: 5; }
+
+.bio-panel {
+  --panel-radius: 50px; /* the bio card's 100px corners morph down to this as it grows */
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 90px 50px 40px;
+  border-radius: var(--panel-radius);
+  background: var(--panel-bg);
   color: var(--ink-soft);
   overflow: auto;
+  overscroll-behavior: contain;
+  clip-path: var(--clip-from);
+  scale: .975;
+  transform-origin: 25% 20%; /* roughly where the bio card sits */
+  /* closing: waits for the text to fade, then pulls back in, no bounce */
+  transition: clip-path .55s cubic-bezier(.7, 0, .2, 1) .1s, scale .55s cubic-bezier(.7, 0, .2, 1) .1s;
 }
-.about[open] { display: flex; flex-direction: column; gap: 40px; animation: pop .35s cubic-bezier(.2, .8, .2, 1); }
-.about::backdrop {
-  background: rgba(0, 0, 0, 0.1);
-  -webkit-backdrop-filter: blur(25px);
-  backdrop-filter: blur(25px);
-  animation: fade .35s ease;
+.bio-open .bio-panel {
+  clip-path: inset(0 round var(--panel-radius));
+  scale: 1;
+  /* opening: strong ease-out (fast start, long settle), then a touch of overshoot */
+  transition: clip-path .8s cubic-bezier(.16, 1, .3, 1), scale .9s cubic-bezier(.34, 1.7, .5, 1);
 }
-@keyframes pop { from { opacity: 0; transform: scale(.96); } }
-@keyframes fade { from { opacity: 0; } }
-.about form { position: absolute; top: 60px; right: 60px; }
-.about__row { display: grid; grid-template-columns: 1fr 350px; gap: 10px; }
-.about__body p + p { margin-top: 1.2em; }
-.about__body a { text-decoration: underline; text-decoration-color: rgba(0, 0, 0, 0.2); text-underline-offset: 2px; }
-.about__services { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+.bio-panel__close {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  translate: -50% 0;
+}
+.bio-panel__content { display: flex; flex-direction: column; gap: 40px; width: 100%; }
+/* Text: rises a few pixels as it fades in, one row after another; fades out together, quickly */
+.bio-panel__close, .bio-panel__row {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .2s ease-in, transform .2s ease-in;
+}
+.bio-open :is(.bio-panel__close, .bio-panel__row) {
+  opacity: 1;
+  transform: none;
+  transition: opacity .6s cubic-bezier(.25, .1, .25, 1) var(--d), transform .8s cubic-bezier(.16, 1, .3, 1) var(--d);
+}
+.bio-panel__close { --d: .3s; }
+.bio-panel__row { --d: .38s; }
+.bio-panel__row + .bio-panel__row { --d: .48s; }
+
+.bio-panel__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bio-panel__body p + p { margin-top: 1.2em; }
+.bio-panel__body a { text-decoration: underline; text-decoration-color: rgba(0, 0, 0, 0.2); text-underline-offset: 2px; }
+.bio-panel__services { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+/* The modules underneath fade away once the card covers them, so nothing shows through its corners */
+:is(.bio, .contact, .showreel, .projects) { transition: opacity .3s ease; }
+.bio-open :is(.bio, .contact, .showreel, .projects) { opacity: 0; transition: opacity .3s ease .35s; }
+@media (max-width: 699px) {
+  .viewer { transition: background-color .6s ease, opacity .3s ease; }
+  .bio-open .viewer { opacity: 0; transition: opacity .3s ease .35s; }
+}
+
+/* Lock the page behind the open panel */
+html.bio-open { overflow: hidden; }
 
 /* ==========================================================================
    Tablet (700–1099px): two columns, viewer moves below
@@ -447,15 +495,11 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
 @media (max-width: 1099px) {
   .page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: var(--pill-h) var(--rows-t, 400px 435px) clamp(560px, 95vw, 880px);
+    grid-template-rows: var(--pill-h) 400px 435px clamp(560px, 95vw, 880px);
     height: auto;
     min-height: 0;
   }
-  .pill--name { grid-column: 1; }
-  .pill--index { grid-column: 2; margin-right: calc(var(--pill-h) + var(--gap)); }
-  .bio { grid-column: var(--bio-col-t, 1); }
-  .media-col { grid-column: var(--media-col-t, 2); }
-  .projects { grid-column: 1 / 3; }
+  .pill--index { margin-right: calc(var(--pill-h) + var(--gap)); }
   .viewer { grid-column: 1 / 3; grid-row: 4; --radius: 140px; --media-radius: 130px; }
   .projects__head { gap: 40px; padding: 0 30px; }
   .projects__arrow { width: auto; flex: 1; }
@@ -474,12 +518,12 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   .theme-toggle { display: none; }
 
   .pill--name   { order: 1; }
-  .bio          { order: var(--m-order, 2); height: 400px; padding: 6px 40px; }
-  .viewer       { order: var(--m-order, 3); }
-  .projects     { order: var(--m-order, 4); }
+  .bio          { order: 2; height: 400px; padding: 6px 40px; }
+  .viewer       { order: 3; }
+  .projects     { order: 4; }
   .media-col    { display: contents; }
-  .contact      { order: var(--m-order, 5); height: 178px; }
-  .showreel     { order: var(--m-order, 6); height: 212.5px; }
+  .contact      { order: 5; height: 178px; }
+  .showreel     { order: 6; height: 212.5px; }
   .pill--index  { order: 7; margin-right: 0; }
 
   .bio__inner { max-width: none; }
@@ -511,16 +555,19 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   .project__tag { display: flex; width: 100%; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
   .project__thumb { height: auto; aspect-ratio: 105.17 / 135.47; border-radius: 19px; }
 
-  .about {
-    width: calc(100% - 20px);
-    max-height: calc(100% - 20px);
-    padding: 70px 28px 40px;
-    border-radius: 40px;
-    gap: 32px;
-  }
-  .about form { top: 24px; right: 24px; }
-  .about__row { grid-template-columns: 1fr; gap: 12px; }
-  .about__row h2 { opacity: .5; }
+  .bio-panel { --panel-radius: 40px; justify-content: flex-start; padding: 80px 28px 40px; }
+  .bio-panel__close { top: 30px; }
+  .bio-panel__content { gap: 32px; }
+  .bio-panel__row { grid-template-columns: 1fr; gap: 12px; }
+  .bio-panel__row h2 { opacity: .5; }
+}
+
+/* ---------- Opening animation (intro.js sets a random delay and scale per box) ---------- */
+.is-intro :is(.pill, .theme-toggle, .bio, .contact, .showreel, .projects, .viewer) {
+  animation: intro var(--intro-dur, 1.6s) cubic-bezier(.2, .7, .2, 1) var(--intro-delay, 0ms) backwards;
+}
+@keyframes intro {
+  from { opacity: 0; transform: scale(var(--intro-scale, .975)); }
 }
 
 /* ---------- Motion preferences ---------- */
