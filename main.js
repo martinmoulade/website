@@ -96,12 +96,20 @@
     bio.classList.add('is-open');               // the short bio copy fades out
     moreBtn.setAttribute('aria-expanded', 'true');
     await wait(token('--dur-fast'));
+    const from = bio.offsetHeight;
     bio.classList.add('is-expanded');           // swap to the full description (still invisible)
-    bio.style.height = `${bio.scrollHeight}px`; // grow to fit it, pushing the modules below down
+    // Measure the real height it needs (scrollHeight misses content centred past the top edge)
+    bio.style.transition = 'none';
+    bio.style.height = 'auto';
+    const to = bio.offsetHeight;
+    bio.style.height = `${from}px`;
+    void bio.offsetWidth;
+    bio.style.transition = '';
+    bio.style.height = `${to}px`;               // grow to fit it, pushing the modules below down
     void bio.offsetWidth;
     bio.classList.add('is-shown');              // the description fades in
     inlineClose.focus({ preventScroll: true });
-    await wait(token('--dur-slow'));
+    await wait(token('--dur-expand'));
     bio.style.height = 'auto';                  // stay fitted if the text reflows
     inlineBusy = false;
   };

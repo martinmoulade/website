@@ -36,6 +36,7 @@
        --dur-medium    600ms  closing, crossfades
        --dur-slow      900ms  the bio card opening, image zooms
        --dur-reveal    800ms  anything appearing: modules on load and on scroll, text fading in
+       --dur-expand   1200ms  mobile: the bio card growing in place and pushing the page down
      Rhythm
        --stagger       100ms  gap between items that appear one after another
        --intro-pause   200ms  blank page before the opening animation starts */
@@ -48,6 +49,7 @@
   --dur-medium: 600ms;
   --dur-slow: 900ms;
   --dur-reveal: 800ms;
+  --dur-expand: 1200ms;
   --stagger: 100ms;
   --intro-pause: 200ms;
 
@@ -576,9 +578,9 @@ html.bio-open { overflow: hidden; }
   .pill--name   { order: 1; }
   .bio          { order: 2; height: 400px; padding: 6px 40px; }
   /* The bio card grows in place, pushing the modules below down:
-     opening uses --dur-slow / --ease-out, closing --dur-medium / --ease-in-out (same as desktop) */
+     opening uses --dur-expand / --ease-out, closing --dur-medium / --ease-in-out */
   .bio { overflow: hidden; transition: height var(--dur-medium) var(--ease-in-out); }
-  .bio.is-open { transition: height var(--dur-slow) var(--ease-out); }
+  .bio.is-open { transition: height var(--dur-expand) var(--ease-out); }
   .bio.is-expanded .bio__inner { display: none; }
   .bio.is-expanded .bio__more {
     display: flex;
