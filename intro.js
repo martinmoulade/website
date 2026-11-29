@@ -58,8 +58,11 @@
       entries.forEach(({ isIntersecting, target }) => {
         if (!isIntersecting) return;
         io.unobserve(target);
-        // The class stays once played, so the module never picks up the opening animation again
         target.classList.replace('reveal-wait', 'is-revealing');
+        // Once played, drop the animation entirely (a finished-but-held animation keeps the module
+        // on its own layer, which made its text shift during the light/dark fade). The class
+        // stays, so the module never picks up the opening animation again.
+        target.addEventListener('animationend', () => target.classList.replace('is-revealing', 'is-revealed'), { once: true });
       });
     }, { threshold: 0.2 }); // a fifth of the module on screen; works for the last module on the page too
     els.forEach((el) => io.observe(el));
