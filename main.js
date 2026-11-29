@@ -16,6 +16,16 @@
     toggle.setAttribute('aria-pressed', String(dark));
   };
   applyTheme(store.get());
+  // Touch screens have no hover, so play the dot animation on tap: grow and pop in (--dur-base,
+  // centre dot after --stagger), hold for --dur-base, then reverse
+  let tapTimer = 0;
+  toggle.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const t = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+    clearTimeout(tapTimer);
+    toggle.classList.add('is-tapped');
+    tapTimer = setTimeout(() => toggle.classList.remove('is-tapped'), t('--stagger') + 2 * t('--dur-base'));
+  });
   toggle.addEventListener('click', () => {
     const current = root.dataset.theme || (systemDark() ? 'dark' : 'light');
     const next = current === 'dark' ? 'light' : 'dark';

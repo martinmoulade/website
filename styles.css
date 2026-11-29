@@ -193,10 +193,13 @@ button.chip:hover { background: rgba(0, 0, 0, 0.18); }
   scale: 0;
   transition: scale var(--dur-fast) var(--ease-fade);
 }
+/* Mouse: plays on hover. Touch screens: main.js adds .is-tapped for a moment on each tap */
 @media (hover: hover) {
   .theme-toggle:hover .theme-toggle__fill { scale: 1; transition: scale var(--dur-base) var(--ease-out); }
   .theme-toggle:hover .theme-toggle__core { scale: 1; transition: scale var(--dur-base) var(--ease-bounce) var(--stagger); }
 }
+.theme-toggle.is-tapped .theme-toggle__fill { scale: 1; transition: scale var(--dur-base) var(--ease-out); }
+.theme-toggle.is-tapped .theme-toggle__core { scale: 1; transition: scale var(--dur-base) var(--ease-bounce) var(--stagger); }
 
 /* ---------- Bio ---------- */
 .bio {
