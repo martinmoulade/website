@@ -26,7 +26,17 @@
     toggle.classList.add('is-tapped');
     tapTimer = setTimeout(() => toggle.classList.remove('is-tapped'), t('--stagger') + 2 * t('--dur-base'));
   });
+  // Fade every colour together while the theme changes (--dur-theme)
+  let themeTimer = 0;
+  const fadeTheme = () => {
+    clearTimeout(themeTimer);
+    root.classList.add('theme-changing');
+    void root.offsetWidth;
+    themeTimer = setTimeout(() => root.classList.remove('theme-changing'),
+      parseFloat(getComputedStyle(root).getPropertyValue('--dur-theme')) + 50);
+  };
   toggle.addEventListener('click', () => {
+    fadeTheme();
     const current = root.dataset.theme || (systemDark() ? 'dark' : 'light');
     const next = current === 'dark' ? 'light' : 'dark';
     store.set(next);

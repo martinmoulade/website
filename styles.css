@@ -36,6 +36,7 @@
        --dur-slow      900ms  the bio card opening, image zooms
        --dur-reveal    800ms  anything appearing: modules on load and on scroll, text fading in
        --dur-expand   1200ms  mobile: the bio card growing in place and pushing the page down
+       --dur-theme     900ms  switching light/dark (1400ms on mobile)
      Rhythm
        --stagger       100ms  gap between items that appear one after another
        --intro-pause   200ms  blank page before the opening animation starts */
@@ -49,6 +50,7 @@
   --dur-slow: 900ms;
   --dur-reveal: 800ms;
   --dur-expand: 1200ms;
+  --dur-theme: 900ms;
   --stagger: 100ms;
   --intro-pause: 200ms;
 
@@ -688,6 +690,20 @@ html.bio-open { overflow: hidden; }
 /* Mobile: modules below the fold wait hidden, then fade in as they're scrolled into view */
 .page .reveal-wait { opacity: 0; animation: none; transition: none; }
 .page .is-revealing { animation: intro-fade var(--dur-reveal) var(--ease-fade) both; }
+
+/* ---------- Theme switch ----------
+   While light/dark changes, every colour on the page fades together over --dur-theme
+   (main.js adds .theme-changing for that long). The theme dot keeps its own animation. */
+@media (max-width: 699px) { :root { --dur-theme: 1400ms; } }
+.theme-changing body,
+.theme-changing body *:not(.theme-toggle__fill, .theme-toggle__core),
+.theme-changing body *::before,
+.theme-changing body *::after {
+  transition-property: background-color, color, border-color, fill, stroke, text-decoration-color !important;
+  transition-duration: var(--dur-theme) !important;
+  transition-timing-function: var(--ease-fade) !important;
+  transition-delay: 0s !important;
+}
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
